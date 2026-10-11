@@ -12,6 +12,7 @@ cd nginx_log_stats
 ./view.sh           #   另开终端：实时看板（每 3s 自动刷新）→ http://localhost:8123/view/
 
 ./smoke.sh          # ② 一次性确定性验证（lint → 生成 → batch 回放 → 摘要）
+./metrics_filter.sh # ③ [metrics.monitor] 筛选验证（A/B 对照，带断言）
 ```
 
 - **持续模式**（演示/联调主路径）：`run.sh` 启动 daemon（TCP :9800）+ wfgen stream
@@ -24,6 +25,7 @@ cd nginx_log_stats
 产物（均在 `data/`，已被 `.gitignore` 忽略）：
 
 - `data/alerts/nginx.ndjson` — 统计行 + 告警行（`alert_type` 区分），持续追加
+- `data/out_dat/metrics.ndjson` — 运行指标（monitor sink 输出；经 `[metrics.monitor]` 过滤）
 - `data/generated/nginx_access_quick.jsonl` — 冒烟模式生成的样本事件（静态）
 - `data/wfusion.log` / `data/logs/*.log` — 引擎 / 注入日志
 
@@ -45,12 +47,44 @@ cd nginx_log_stats
 
 也可用「选择文件」在本地直接打开（`file://` 可用）。
 
+## 运行指标与筛选（`[metrics.monitor]`）
+
+示例开启了运行指标采集，并通过 monitor sink 落到 `data/out_dat/metrics.ndjson`
+（sink 定义见 `topology/sinks/infra.d/monitor.toml`）。`[metrics.monitor]` 按
+`stage` / `name` / `target`(标签) 的通配规则筛选哪些指标发往 monitor sink——
+只裁剪 monitor 输出，不影响规则处理、告警输出与 console 汇总。
+
+本示例排除两类按规则/接收侧展开的高基数直方图（daemon 与 batch 配置里都配了同样的规则）：
+
+```toml
+[metrics.monitor]
+default = "include"
+
+[[metrics.monitor.exclude]]
+stage = "rule"
+name = "flush_seconds_*"
+target = "*"
+
+[[metrics.monitor.exclude]]
+stage = "receiver"
+name = "decode_seconds_*"
+```
+
+- `target = "*"`：匹配该阶段下所有目标（即带标签的记录）；**省略** `target` 则只匹配全局（无标签）指标。
+- 优先级：`exclude > include > default`；未配规则时 `default = "include"`，行为不变。
+
+验证：`./metrics_filter.sh` 用 **A/B 对照**自动断言——去掉 `[metrics.monitor]` 时
+`flush_seconds_*`/`decode_seconds_*` 应出现，加上时应消失，且 `scan_timeout_seconds_*`/`events_total`
+不被误伤；这样能区分「被过滤」与「本就没产生数据」。也可手动看 `data/out_dat/metrics.ndjson`
+（`./smoke.sh` batch 或 `./run.sh` daemon）。配置在**启动期**生效；改 `[metrics.monitor]` 需重启。
+
 ## 目录结构
 
 ```
 nginx_log_stats/
 ├── run.sh                        # 持续运行：daemon + stream（Ctrl-C 停止 / 传时长限时）
 ├── smoke.sh                      # batch 一次性确定性验证（lint → 生成 → 回放）
+├── metrics_filter.sh             # [metrics.monitor] 筛选验证（A/B 对照：无filter应出现 / 有filter应消失）
 ├── view.sh                       # 启动看板本地服务
 ├── conf/wfusion.toml             # daemon 配置
 ├── view/index.html               # 实时统计 & 检测看板（直读引擎输出 ndjson，每 3s 自动刷新）
@@ -67,7 +101,7 @@ nginx_log_stats/
 │   └── scenarios/live/nginx_access_live.wfg   # daemon 持续注入场景（虚拟 2h，防循环回绕冻结）
 ├── test/wfusion.batch.toml       # batch 回放配置
 ├── topology/sources/ingress.toml # TCP :9800 输入（daemon 用）
-└── topology/sinks/               # 输出路由（nginx_alerts → nginx.ndjson）
+└── topology/sinks/               # 输出路由：nginx_alerts → nginx.ndjson；infra.d/monitor.toml → metrics.ndjson
 ```
 
 ## 事件模型（`models/schemas/nginx.wfs`）

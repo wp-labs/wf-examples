@@ -16,3 +16,21 @@ rules = "models/rules/*/*.wfl"
 level = "info"
 format = "plain"
 file = "data/wfusion.log"
+
+[metrics]
+enabled = true
+report_interval = "2s"
+
+# 指标筛选：只把需要的运行指标发往 monitor sink（见 topology/sinks/infra.d/monitor.toml）。
+# 排除按规则/接收侧的高基数直方图——它们在生产里同秒数千行、持续落盘开销大。
+[metrics.monitor]
+default = "include"
+
+[[metrics.monitor.exclude]]
+stage = "rule"
+name = "flush_seconds_*"
+target = "*"
+
+[[metrics.monitor.exclude]]
+stage = "receiver"
+name = "decode_seconds_*"

@@ -25,3 +25,19 @@ rules = "models/rules/*/*.wfl"
 level = "info"
 format = "plain"
 file = "data/wfusion.log"
+
+[metrics]
+enabled = true
+report_interval = "1s"
+
+[metrics.monitor]
+default = "include"
+
+[[metrics.monitor.exclude]]
+stage = "rule"
+name = "flush_seconds_*"
+target = "*"
+
+[[metrics.monitor.exclude]]
+stage = "receiver"
+name = "decode_seconds_*"
