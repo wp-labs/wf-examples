@@ -1,0 +1,15 @@
+[[connectors]]
+id = "file_rolling"
+type = "file"
+allow_override = ["base", "file", "max_size", "max_rolls", "roll_compress"]
+
+[connectors.params]
+base = "./data/out_dat"
+file = "alerts.ndjson"
+fmt = "json"
+# 单个文件超过 2KB 就滚动
+max_size = "2KB"
+# 保留 2 个历史文件（.1 最新、.2 最旧，更旧的自动删除）
+max_rolls = 2
+# 历史文件压缩归档：alerts.ndjson.1.gz / .2.gz（可改 zip，或 none 不压缩）
+roll_compress = "gzip"

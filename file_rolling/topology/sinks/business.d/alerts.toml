@@ -1,0 +1,12 @@
+version = "1.0"
+
+[sink_group]
+name = "alerts_out"
+windows = ["file_alerts"]
+
+[[sink_group.sinks]]
+connect = "file_rolling"
+name = "alerts"
+
+[sink_group.sinks.params]
+file = "alerts.ndjson"

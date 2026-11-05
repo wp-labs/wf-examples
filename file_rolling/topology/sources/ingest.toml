@@ -1,0 +1,6 @@
+connect = "file_src"
+enable = true
+key = "replay"
+path = "data/in.ndjson"
+stream_tag = "auth"
+data_format = "ndjson"

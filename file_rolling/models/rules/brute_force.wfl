@@ -1,0 +1,16 @@
+use "auth.wfs"
+
+// 同一源 IP 1 分钟内 3 次登录失败 → 一条告警。
+// 每次 batch 回放 3 个 IP，即每次运行向 alert 文件追加 3 条记录。
+rule brute_force_alert {
+    events { a : auth_events && action == "failed" }
+    match<sip:1m> {
+        on event { a | count >= 3; }
+    } -> score(60.0)
+    entity(ip, a.sip)
+    yield file_alerts (
+        sip = a.sip,
+        alert_type = "brute_force",
+        detail = "3 failed logins in 1m"
+    )
+}

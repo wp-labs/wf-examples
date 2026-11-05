@@ -1,0 +1,11 @@
+version = "1.0"
+
+[sink_group]
+name = "error_infra"
+
+[[sink_group.sinks]]
+connect = "file_rolling"
+name = "error_out"
+
+[sink_group.sinks.params]
+file = "error.ndjson"

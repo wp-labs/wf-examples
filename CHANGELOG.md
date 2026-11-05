@@ -2,6 +2,17 @@
 
 All notable changes to the wf-examples performance / verification scenarios will be documented in this file.
 
+## [2026-11-05]
+
+### Added
+
+- **`file_rolling/` — 文件 sink 容量滚动 / 历史归档压缩示例**：覆盖 `wfusion ≥ 0.11.0-alpha`
+  新增的 `max_size` / `max_rolls` / `roll_compress`（warp-fusion#127）。最小拓扑
+  （`file_src` → `brute_force_alert` 规则 → 一个滚动 connector），`./run.sh` 连续 4 次
+  batch 写入模拟持续写盘，逐步断言「首次写 → `.1.gz` → `.2.gz` → 不超过 `max_rolls`」，
+  并用 `gzip -t` + 逐归档解压校验每个 `.gz` 都是独立完整的 3 条记录；README 附
+  参数表、`protocol = "txt"` / `allow_override` 约束与切 zip/none 的方式。
+
 ## [2026-09-07]
 
 ### Added
