@@ -21,3 +21,8 @@ over_cap = "5m"
 mode = "local"
 max_window_bytes = "16MB"
 over_cap = "0s"
+
+[window.stats_alerts]
+mode = "local"
+max_window_bytes = "16MB"
+over_cap = "0s"

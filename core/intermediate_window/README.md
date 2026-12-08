@@ -7,13 +7,16 @@
 ## 用例结构
 
 ```
-src_events --(forward_metrics: on each)--> mid_events --(cpu_high: match<host:30s:fixed>)--> out_alerts
+src_events --(forward_metrics: on each)--> mid_events --+--(cpu_high: match<host:30s:fixed>)---> out_alerts
+                                                        +--(cpu_stats: stats<30s:fixed>)--------> stats_alerts
 ```
 
 - `forward_metrics`：逐事件转发到中间窗 `mid_events`（`yield` 到另一个规则的 `events` 窗口）
 - `cpu_high`：消费 `mid_events`，30s 固定桶 `cpu avg >= 80` 出告警
+- `cpu_stats`：消费 `mid_events`，30s 固定桶 `count / sum(cpu)` 出统计行（把 **stats**
+  任务也纳入 batch 关机排空回归——它同样依赖上游 relay）
 
-期望：3 条告警（三个桶的均值 90 / 92 / 95）。
+期望：告警 3 条（三个桶的均值 90 / 92 / 95）；stats 3 条（每个桶 n=1、sum=90/92/95）。
 
 ## 运行
 

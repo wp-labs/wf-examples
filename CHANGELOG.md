@@ -6,6 +6,11 @@ All notable changes to the wf-examples performance / verification scenarios will
 
 ### Added
 
+- **`core/intermediate_window/` 纳入 stats 消费者**：在原有 `forward_metrics → mid_events →
+  cpu_high`（match）链路之外，新增 `cpu_stats`（`stats<30s:fixed>`）挂在同一中间窗上，输出
+  `n` / `sum(cpu)` / `win_start` / `win_end`。`./run.sh` 现在对告警和 stats **两份**输出都断言
+  batch == daemon == 3，确保 batch 关机排空把 **stats 任务**也覆盖（warp-fusion#140 B11 的
+  stats 分支）。
 - **`core/intermediate_window/` — 「规则 → 中间窗 → 规则」链路回归**：`forward_metrics`
   逐事件转发到中间窗 `mid_events`，`cpu_high` 消费它出告警；`./run.sh` 同时跑 batch 与
   daemon 两条路径并断言行数一致。修的是 **warp-fusion#140 B11**（batch 下中间窗 → 下游

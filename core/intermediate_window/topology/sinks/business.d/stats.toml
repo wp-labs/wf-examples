@@ -1,0 +1,11 @@
+[sink_group]
+name = "stats_out"
+windows = ["stats_alerts"]
+
+[[sink_group.sinks]]
+connect = "file_json_sink"
+name = "stats_file"
+
+[sink_group.sinks.params]
+base = "data/alerts"
+file = "stats.ndjson"

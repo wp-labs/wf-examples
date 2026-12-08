@@ -1,0 +1,24 @@
+use "metrics.wfs"
+
+// 中间窗的 stats 消费者：读 mid_events 做 30s 固定桶统计（count / sum）。
+//
+// 与 cpu_high（match 消费者）并列挂在同一个中间窗上，把 **stats 任务**也纳入
+// 「规则 → 中间窗 → 规则」的 batch 关机排空回归（#140 B11）：stats 任务同样
+// 依赖上游 forward_metrics 的 relay 才能读到 mid_events，关机轮数不足时会静默
+// 0 行。每个 30s 桶（1 条事件）输出一行：n=1，cpu_sum=90/92/95。
+rule cpu_stats {
+    events { x : mid_events }
+    stats<30s:fixed> group by (x.host) {
+        x | count      as n;
+        x | sum(x.cpu) as cpu_sum;
+    }
+    entity(host, x.host)
+    yield stats_alerts (
+        host      = x.host,
+        n         = stat.value(final(n)),
+        cpu_sum   = stat.value(final(cpu_sum)),
+        win_start = @window_start_time,
+        win_end   = @window_end_time,
+    )
+    limits { max_memory = "64MB" }
+}

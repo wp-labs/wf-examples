@@ -26,3 +26,14 @@ window out_alerts {
         cpu_value: digit
     }
 }
+
+window stats_alerts {
+    over = 0
+    fields {
+        host: chars
+        n: float
+        cpu_sum: float
+        win_start: time
+        win_end: time
+    }
+}
