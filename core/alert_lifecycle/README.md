@@ -19,6 +19,9 @@
 - `yield` 中引用生命周期元字段：`@__wfu_status` / `@__wfu_episode_*`
 - **停机 / EOS 不伪造恢复**：输入结束时告警仍在 firing 的话，收尾**不会**补一条
   `resolved`（关闭 ≠ 恢复）。`smoke.sh` 场景 B 专门断言这一点。
+- **重启语义**：引擎不持久化告警状态（按设计决策，见 `wp-reactor/docs/design/alert-lifecycle-design.md`
+  §16.3）——进程重启后首次命中会开一个**新 episode**（新 `__wfu_episode_id`），旧告警由
+  消费侧 watchdog 收口；消费侧建议按 `(rule, entity)` 在窗口期内合并重复 firing。
 
 ## 运行
 
