@@ -1,0 +1,25 @@
+# alert_lifecycle — batch 回放配置（**不恢复**场景，验证 EOS 不发 resolved）。
+# 与 test/wfusion.batch.toml 唯一差别：sources 指向 events_never_recover.ndjson。
+# 用法: wfusion batch --config test/wfusion.batch.never_recover.toml --work-dir .
+
+sinks = "topology/sinks"
+windows = "models/schemas/windows.toml"
+
+[[sources]]
+connect = "file_src"
+enable = true
+name = "metrics_file"
+path = "test/events_never_recover.ndjson"
+stream_tag = "metrics_events"
+data_format = "ndjson"
+
+[runtime]
+executor_parallelism = 2
+rule_exec_timeout = "30s"
+schemas = "models/schemas/*.wfs"
+rules = "models/rules/*/*.wfl"
+
+[logging]
+level = "info"
+format = "plain"
+file = "data/logs/wfusion.log"

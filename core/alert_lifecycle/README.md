@@ -16,6 +16,8 @@
   - `__wfu_episode_end_time`（最后一次命中桶末端）
 - `yield` 中引用生命周期元字段：`@__wfu_status` / `@__wfu_episode_*`
   （普通 firing 记录上这几个字段缺省不出现）
+- **停机 / EOS 不伪造恢复**：输入结束时告警仍在 firing 的话，收尾**不会**补一条
+  `resolved`（关闭 ≠ 恢复）。`smoke.sh` 场景 B 专门断言这一点。
 
 ## 运行
 
@@ -26,16 +28,22 @@
 # 指定二进制：WFUSION=/path/to/wfusion ./run.sh
 ```
 
-要求 `wfusion` 支持 `resolve`（wp-reactor >= 2.8.0 / warp-fusion >= 0.12.0）。
+要求 `wfusion` 支持 `resolve` 且收尾不伪造恢复（wp-reactor >= 2.8.1 /
+warp-fusion >= 0.12.2）。
 `test_run.sh` 会起 daemon，`conf/wfusion.toml` 里的 tcp source 会占 `:9800`
 （脚本会先清理该端口），验证完自动停 daemon。
 
-`smoke.sh` 用手工事件（`test/events.ndjson`）做 batch 回放，直接断言输出。
+`smoke.sh` 用手工事件做两个 batch 回放场景（直接断言输出）：
+
+| 场景 | 输入 | 期望 |
+|---|---|---|
+| A 命中 → 回落 → 恢复 | `test/events.ndjson` | 2 条：1 firing + 1 resolved |
+| B 一直命中，输入结束 | `test/events_never_recover.ndjson` | 3 条 firing，**0 条 resolved** |
 
 > 关于 wfgen oracle：oracle 复用**真实引擎**（`CepStateMachine` + `RuleExecutor`），
-> `resolve` 语义随引擎生效（EOS 收尾会 `drain_resolved_episodes`）。但 scenario DSL 的
-> `hit / near_miss / miss` 仍不能表达“命中后静默 → 恢复”的时序，所以本用例用手写
-> ndjson 直断言契约，不依赖场景 oracle。
+> `resolve` 语义随引擎生效（EOS 收尾**不再** `drain_resolved_episodes`——关闭不等于
+> 恢复）。但 scenario DSL 的 `hit / near_miss / miss` 仍不能表达“命中后静默 → 恢复”
+> 的时序，所以本用例用手写 ndjson 直断言契约，不依赖场景 oracle。
 
 | 时间（bucket） | 事件 | 结果 |
 |---|---|---|
@@ -57,9 +65,11 @@
 | `models/rules/01-lifecycle/cpu_recovery.wfl` | 规则（`resolve` + `hysteresis`） |
 | `models/schemas/metrics.wfs` | 输入事件窗口 + 告警输出窗口 |
 | `models/schemas/windows.toml` | 窗口物理参数 |
-| `test/events.ndjson` | 手工事件序列 |
-| `test/wfusion.batch.toml` | batch 回放配置 |
-| `smoke.sh` | batch 回放 + 断言 |
+| `test/events.ndjson` | 场景 A 事件序列（命中 → 回落 → 恢复） |
+| `test/events_never_recover.ndjson` | 场景 B 事件序列（一直命中，验证 EOS 不伪造恢复） |
+| `test/wfusion.batch.toml` | 场景 A batch 回放配置 |
+| `test/wfusion.batch.never_recover.toml` | 场景 B batch 回放配置 |
+| `smoke.sh` | batch 回放 + 断言（A / B 两个场景） |
 | `test_run.sh` | daemon 模式联调（file source 回放 + 停机 flush） |
 | `run.sh` | 一键：batch + daemon |
 | `topology/sources/file_sample.toml` | daemon 用 file source（回放 `test/events.ndjson`） |
