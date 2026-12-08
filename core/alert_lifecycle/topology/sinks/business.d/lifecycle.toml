@@ -1,0 +1,11 @@
+[sink_group]
+name = "lifecycle_out"
+windows = ["lifecycle_alerts"]
+
+[[sink_group.sinks]]
+connect = "file_json_sink"
+name = "lifecycle_file"
+
+[sink_group.sinks.params]
+base = "data/alerts"
+file = "lifecycle.ndjson"

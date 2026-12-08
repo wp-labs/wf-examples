@@ -1,0 +1,32 @@
+use "metrics.wfs"
+
+// 主机 CPU 高位告警 + 恢复（告警生命周期）。
+//
+// - 触发：30s 固定桶内 cpu 均值 >= 80。
+// - 恢复：`hysteresis 10%` 展开为 cpu 均值 < 72（>= 80 的下侧迟滞），
+//   连续回落满 `after 30s` 后，在**同一条告警身份**上输出一条 recovered 记录。
+//
+// 演示点：恢复不需要再配一条“反向规则”；恢复记录带
+// __wfu_status / __wfu_episode_id / __wfu_episode_start_time / __wfu_episode_end_time，
+// 普通 firing 记录保持原字段集。
+rule cpu_recovery {
+    events { m : metrics_events }
+    match<host:30s:fixed> {
+        on event { m.cpu | avg >= 80; }
+        resolve after 30s hysteresis 10%
+    } -> score(70.0)
+    entity(host, m.host)
+    yield lifecycle_alerts (
+        host = m.host,
+        status = @__wfu_status,
+        episode = @__wfu_episode_id,
+        started = @__wfu_episode_start_time,
+        ended = @__wfu_episode_end_time,
+    )
+
+    limits {
+        max_memory = "64MB";
+        max_instances = 10000;
+        on_exceed = throttle;
+    }
+}

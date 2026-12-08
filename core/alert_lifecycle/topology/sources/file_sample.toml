@@ -1,0 +1,9 @@
+# daemon 模式回放样例事件（test_run.sh 用）。
+# 与 test/wfusion.batch.toml 的 file_src 指向同一份数据，保证 batch/daemon 两条路径
+# 验证的是同一组生命周期事件。
+connect = "file_src"
+enable = true
+key = "file_sample"
+path = "test/events.ndjson"
+stream_tag = "metrics_events"
+data_format = "ndjson"

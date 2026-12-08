@@ -2,6 +2,18 @@
 
 All notable changes to the wf-examples performance / verification scenarios will be documented in this file.
 
+## [2026-12-08]
+
+### Added
+
+- **`core/alert_lifecycle/` — 告警恢复（`resolve`）端到端冒烟**：30s 固定桶的 CPU 高位规则
+  （`on event { m.cpu | avg >= 80 }` + `resolve after 30s hysteresis 10%`），手工事件 batch
+  回放后断言输出恰好一条 firing + 一条 resolved，并校验 `__wfu_status` /
+  `__wfu_episode_id` / `__wfu_episode_start_time` / `__wfu_episode_end_time` 与
+  yield 侧 `@__wfu_*` 引用。提供 `./smoke.sh`（batch）/ `./test_run.sh`（daemon file source
+  回放 + 停机 flush）/ `./run.sh`（一键）。需要支持 `resolve` 的引擎（wp-reactor ≥ 2.8.0 /
+  warp-fusion ≥ 0.12.0）。
+
 ## [2026-11-05]
 
 ### Added

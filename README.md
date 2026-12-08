@@ -21,6 +21,7 @@ wfusion（warp-fusion + wp-reactor）的**可运行场景与性能基准**仓库
 | [`file_rolling/`](file_rolling/README.md) | 文件 sink 容量滚动 / 历史归档压缩（`max_size` / `max_rolls` / `roll_compress`，warp-fusion ≥ 0.11.0-alpha） | `./run.sh` |
 | [`core/remote_ctrl/`](core/remote_ctrl/README.md) | 远端规则仓库同步 + 规则版本切换 + admin_api 热重载（L1/L2/blocked）全链路 | `./run.sh` |
 | [`core/meta_disable/`](core/meta_disable/) | meta/spill 关闭路径冒烟 | `./smoke.sh` |
+| [`core/alert_lifecycle/`](core/alert_lifecycle/README.md) | 告警生命周期（`resolve`）：firing → resolved 契约冒烟（含 episode 字段断言） | `./run.sh` |
 | [`connectors/`](connectors/) | sink/source 连接器配置样例（blackhole/file/doris/syslog/tcp…） | 供 case `topology/` 引用 |
 | [`performance/nexmark_pk/`](performance/nexmark_pk/README.md) | NEXMark Q1–Q22：吞吐 PK（bench）+ 墙定位（diag）+ 正确性对拍（verify） | `./bench.sh` `./diag.sh` `./verify_daemon.sh` |
 | [`performance/rule_scale_test/`](performance/rule_scale_test/README.md) | 合成大规则集规模测试（376 规则高压吞吐；规则家族成本/二分；内置 #18 object 驱逐门禁） | `./run.sh` `./diag.sh` `./sweep.sh` |
