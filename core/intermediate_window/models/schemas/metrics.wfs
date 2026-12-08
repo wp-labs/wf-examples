@@ -1,0 +1,28 @@
+window src_events {
+    stream_tag = "metrics_events"
+    time = event_time
+    over = 5m
+    fields {
+        host: chars
+        cpu: digit
+        event_time: time
+    }
+}
+
+window mid_events {
+    time = event_time
+    over = 5m
+    fields {
+        host: chars
+        cpu: digit
+        event_time: time
+    }
+}
+
+window out_alerts {
+    over = 0
+    fields {
+        host: chars
+        cpu_value: digit
+    }
+}

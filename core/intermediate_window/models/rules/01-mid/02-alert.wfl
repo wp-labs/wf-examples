@@ -1,0 +1,14 @@
+use "metrics.wfs"
+
+// 中间窗消费者：读 mid_events 做 30s 桶均值告警。
+rule cpu_high {
+    events { x : mid_events }
+    match<host:30s:fixed> {
+        on event { x.cpu | avg >= 80; }
+    } -> score(70.0)
+    entity(host, x.host)
+    yield out_alerts (
+        host = x.host,
+        cpu_value = x.cpu,
+    )
+}

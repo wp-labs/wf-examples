@@ -1,0 +1,13 @@
+use "metrics.wfs"
+
+// 中间窗生产者：逐事件转发到 mid_events（供下游规则消费）。
+rule forward_metrics {
+    events { m : src_events }
+    on each m -> score(10.0)
+    entity(host, m.host)
+    yield mid_events (
+        host = m.host,
+        cpu = m.cpu,
+        event_time = m.event_time,
+    )
+}

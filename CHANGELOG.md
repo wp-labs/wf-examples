@@ -6,6 +6,13 @@ All notable changes to the wf-examples performance / verification scenarios will
 
 ### Added
 
+- **`core/intermediate_window/` — 「规则 → 中间窗 → 规则」链路回归**：`forward_metrics`
+  逐事件转发到中间窗 `mid_events`，`cpu_high` 消费它出告警；`./run.sh` 同时跑 batch 与
+  daemon 两条路径并断言行数一致。修的是 **warp-fusion#140 B11**（batch 下中间窗 → 下游
+  规则静默 0 行）。要求 wp-reactor ≥ 2.10.1 / warp-fusion ≥ 0.12.5。
+
+### Added
+
 - **`core/alert_lifecycle/` — 告警恢复（`resolve`）端到端冒烟**：30s 固定桶的 CPU 高位规则
   （`on event { m.cpu | avg >= 80 }` + `resolve after 30s hysteresis 10%`），手工事件 batch
   回放后断言输出恰好一条 firing + 一条 resolved，并校验 `__wfu_status` /

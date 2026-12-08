@@ -1,0 +1,23 @@
+[window_defaults]
+evict_interval = "30s"
+max_window_bytes = "128MB"
+max_total_bytes = "512MB"
+evict_policy = "time_first"
+watermark = "5s"
+allowed_lateness = "30m"
+late_policy = "drop"
+
+[window.src_events]
+mode = "local"
+max_window_bytes = "64MB"
+over_cap = "5m"
+
+[window.mid_events]
+mode = "local"
+max_window_bytes = "64MB"
+over_cap = "5m"
+
+[window.out_alerts]
+mode = "local"
+max_window_bytes = "16MB"
+over_cap = "0s"
