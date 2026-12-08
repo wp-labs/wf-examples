@@ -11,15 +11,20 @@ All notable changes to the wf-examples performance / verification scenarios will
   回放后断言输出恰好一条 firing + 一条 resolved，并校验 `__wfu_status` /
   `__wfu_episode_id` / `__wfu_episode_start_time` / `__wfu_episode_end_time` 与
   yield 侧 `@__wfu_*` 引用。提供 `./smoke.sh`（batch）/ `./test_run.sh`（daemon file source
-  回放 + 停机 flush）/ `./run.sh`（一键）。需要支持 `resolve` 的引擎（wp-reactor ≥ 2.8.1 /
-  warp-fusion ≥ 0.12.2）。
+  回放 + 停机 flush）/ `./run.sh`（一键）。需要支持 `resolve` 的引擎（wp-reactor ≥ 2.9.0 /
+  warp-fusion ≥ 0.12.3）。
 
 ### Changed
 
 - **`core/alert_lifecycle/smoke.sh` 新增「EOS 不伪造恢复」场景**：
   `test/events_never_recover.ndjson` + `test/wfusion.batch.never_recover.toml` 回放“一直命中、
-  输入结束”的数据，断言输出是 3 条 firing / **0 条 resolved**——关闭不等于恢复，
-  收尾不得补一条假恢复（对应 wp-reactor 2.8.1 语义修正）。
+  输入结束”的数据，断言不产出任何 resolved——关闭不等于恢复，收尾不得补一条假恢复
+  （对应 wp-reactor 2.8.1 语义修正）。
+- **`core/alert_lifecycle` 对齐 `emit once` 与 firing 生命周期字段**：用例规则显式写
+  `emit once`（默认值），场景 B 的期望从“3 条 firing”改为“**1 条 firing**”——
+  稳态不再每窗刷告警；`smoke.sh` / `test_run.sh` 同时断言 firing 与 resolved
+  携带同一个 `__wfu_episode_id`，且只有 resolved 带 `__wfu_episode_end_time`。
+  要求 wp-reactor ≥ 2.9.0 / warp-fusion ≥ 0.12.3。
 
 ## [2026-11-05]
 

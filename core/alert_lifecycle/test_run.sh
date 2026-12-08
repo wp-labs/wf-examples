@@ -73,13 +73,21 @@ TOTAL=$(wc -l < "$OUT" | tr -d ' ')
 [[ "$TOTAL" == "2" ]] || fail "期望 2 条记录（1 firing + 1 resolved），实际 $TOTAL"
 
 grep -q '"__wfu_status":"resolved"' "$OUT" || fail "缺少 resolved 记录"
-grep -vq '"__wfu_status"' "$OUT" || fail "缺少 firing 记录（不应带 __wfu_status）"
+grep -q '"__wfu_status":"firing"' "$OUT" || fail "缺少 firing 记录（应带 __wfu_status=firing）"
 grep -Eq '"__wfu_episode_id":"[0-9a-f]{16}"' "$OUT" || fail "episode_id 必须是 16 hex"
 grep -q '"status":"resolved"' "$OUT" || fail "resolved 的 yield 字段 status 不是 resolved"
+grep -q '"status":"firing"' "$OUT" || fail "firing 的 yield 字段 status 不是 firing"
+
+# firing / resolved 共用同一 episode_id；只有 resolved 带 endsAt。
+IDS=$(grep -o '"__wfu_episode_id":"[0-9a-f]\{16\}"' "$OUT" | sort -u | wc -l | tr -d ' ')
+[[ "$IDS" == "1" ]] || fail "firing 与 resolved 必须是同一个 episode_id（实际 ${IDS} 个）"
+ENDS=$(grep -c '__wfu_episode_end_time' "$OUT" | tr -d ' ')
+[[ "$ENDS" == "1" ]] || fail "只有 resolved 行可以带 __wfu_episode_end_time（实际 ${ENDS} 行）"
+
 grep -q '"__wfu_episode_start_time":"2023-11-14T22:13:30.000Z"' "$OUT" \
     || fail "episode_start 应为 2023-11-14T22:13:30.000Z"
 grep -q '"__wfu_episode_end_time":"2023-11-14T22:14:00.000Z"' "$OUT" \
     || fail "episode_end 应为 2023-11-14T22:14:00.000Z"
 
-echo "3> 验证通过：daemon 路径 firing + resolved 生命周期记录"
+echo "3> 验证通过：daemon 路径 firing + resolved 生命周期记录（同一 episode）"
 cat "$OUT"

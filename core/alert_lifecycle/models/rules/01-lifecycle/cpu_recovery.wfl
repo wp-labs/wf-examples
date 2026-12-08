@@ -14,6 +14,9 @@ rule cpu_recovery {
     match<host:30s:fixed> {
         on event { m.cpu | avg >= 80; }
         resolve after 30s hysteresis 10%
+        // 一个 episode 只发一条 firing（默认；显式写出来为了说明语义）。
+        // 稳态下不再每 30s 刷一条告警；需要逐窗心跳的规则写 `emit every`。
+        emit once
     } -> score(70.0)
     entity(host, m.host)
     yield lifecycle_alerts (
