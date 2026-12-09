@@ -18,7 +18,7 @@ rule cpu_severity {
         severity warning  when cpu >= 80
         severity critical when cpu >= 90
         emit once
-    } -> score(80.0)
+    } -> score(cpu)
     entity(host, m.host)
     yield severity_alerts (
         host     = m.host,

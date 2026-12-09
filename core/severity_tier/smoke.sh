@@ -58,6 +58,10 @@ grep -q '"__wfu_status":"resolved"' "$OUT" || fail "缺少 resolved 记录"
 
 grep -q '"__wfu_alert_value":85' "$OUT" || fail "fire 的告警得分应为 85"
 grep -q '"__wfu_alert_value":95' "$OUT" || fail "escalate 的告警得分应为 95"
+# score(cpu) 在 fire / escalate / resolve 三行都可用（resolved 注入 episode 峰值）。
+grep -q '"__wfu_score":85' "$OUT" || fail "fire 的 score 应为 85"
+[[ $(grep -c '"__wfu_score":95' "$OUT") == "2" ]] \
+    || fail "escalate / resolved 的 score 应为 95（各一行）"
 
 # 升级不换身份：三行必须是同一个 episode_id。
 IDS=$(grep -o '"__wfu_episode_id":"[0-9a-f]\{16\}"' "$OUT" | sort -u | wc -l | tr -d ' ')

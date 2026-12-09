@@ -16,7 +16,7 @@ match<host:30s:fixed> {
     severity warning  when cpu >= 80
     severity critical when cpu >= 90
     emit once
-} -> score(80.0)
+} -> score(cpu)
 ```
 
 - `severity <name> when <label> <cmp> <number>`：档位，按声明顺序**从低到高**；
@@ -41,6 +41,10 @@ match<host:30s:fixed> {
 
 `__wfu_status` / `__wfu_episode_*` 与 `resolve` 示例一致；分档**不进入指纹**，
 所以 firing / escalate / resolved 共用同一个 `__wfu_episode_id`。
+
+`score(cpu)` 在 `fire` / `escalate` / `resolve` 三行都能求值（resolved 行由引擎注入
+episode 峰值）。注意 `__wfu_score` 会被 clamp 到 `[0,100]`；原始度量值请看
+`__wfu_alert_value`。
 
 `yield` 中也可以引用这些元字段：`@__wfu_severity` / `@__wfu_alert_event` /
 `@__wfu_alert_value` / `@__wfu_prev_severity`。
