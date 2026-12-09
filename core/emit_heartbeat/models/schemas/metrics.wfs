@@ -1,0 +1,25 @@
+// 主机指标事件 —— `emit every` 逐窗心跳示例输入。
+window metrics_events {
+    stream_tag = "metrics_events"
+    time = event_time
+    over = 5m
+    fields {
+        host: chars
+        cpu: digit
+        event_time: time
+    }
+}
+
+// 告警输出（over=0：只做输出通道）。
+// event = fire | escalate | resolve；`emit every` 下稳态每个命中窗口一条 heartbeat（fire）。
+window heartbeat_alerts {
+    over = 0
+    fields {
+        host: chars
+        status: chars
+        severity: chars
+        event: chars
+        value: float
+        prev: chars
+    }
+}

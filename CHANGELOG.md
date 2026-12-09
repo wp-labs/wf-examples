@@ -8,6 +8,10 @@ All notable changes to the wf-examples performance / verification scenarios will
 
 - **`core/interval_alert/` — 区间（`&&`）告警 + 恢复（warp-fusion#140 B6/B7）**：1m 固定桶规则用 `on event { m.cpu | avg >= 80 && m.cpu | avg < 90; }` 表达**单阶段**的区间触发（不是两阶段时序）。两条规则分别演示恢复：`cpu_band` 写显式补 `avg < 80 || avg >= 90`，`cpu_band_hysteresis` 用 `hysteresis 10%` 机械展开为 `avg < 72 || avg >= 99`（75 落在迟滞死区）。`./run.sh` 断言 2 firing + 2 resolved，每条规则各共用同一个 `episode_id`。要求 wp-reactor ≥ 2.11.0。
 - **`core/alert_episode/` — `.wfg` 场景表达「命中 → 静默 → 恢复」（warp-fusion#140 B8）**：`hit` 用例体内新增 `recover for 10s { use(cpu=50) x 1 }`，为同一实体在命中窗口之后按 epoch 桶对齐追加回落窗口事件。`./run.sh` 走三步闭环：`wfgen gen`（生成事件 + oracle 期望，含 INJ3）→ `wfusion batch`（真实引擎回放）→ `wfgen verify`（expected 带 resolved 行，逐条对拍）。期望 3 firing + 3 resolved。要求 warp-fusion ≥ 0.13.1-alpha。
+- **`core/emit_heartbeat/` — `emit every` 逐窗心跳 + 分档不降级**：5s 固定桶回放 `fire(warning)` → `escalate(critical)` → 心跳（cpu 已回落 85，仍报 critical）→ `resolved`。`./run.sh` 断言 3 firing（含 1 条心跳）+ 1 resolved、同一 `episode_id`、心跳 `__wfu_alert_value` 保持峰值而 `__wfu_score` 为当前窗口值。
+- **`core/wall_clock/` — `resolve ... wall` 停报恢复**：TCP source 发送「命中 + 回落」后保持连接、不再发事件，`after 10s wall` 由 `scan_timeouts` 到点产生 resolved。`./run.sh` 用 `__wfu_emit_time` 差值（约 11s）证明是墙钟恢复，而非事件时间。手动/带容差使用（依赖真实时间；file source 会因 EOS flush 丢弃 open episode）。
+- **`core/severity_tier/` 增加 wfgen oracle 对拍**：`test/severity_tier.except.jsonl` 编码 `status / severity / severity_level / prev_severity / alert_event / alert_value / episode_id`（手写固定 fixture，不依赖 `wfgen gen`）；`run.sh` 在 `wfgen` 可用时执行 `wfgen verify`（3/3 一致），`wfgen` 不在 PATH 时跳过。
+- **`wf-examples/README.md` 目录导航补齐**：补上 `alert_episode` / `interval_alert` / `severity_tier` / `emit_heartbeat` / `wall_clock` / `intermediate_window` 的入口。
 
 ## [2026-12-08]
 

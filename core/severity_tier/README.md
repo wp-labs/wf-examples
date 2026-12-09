@@ -54,10 +54,14 @@ episode 峰值）。注意 `__wfu_score` 会被 clamp 到 `[0,100]`；原始度�
 ## 运行
 
 ```bash
-./run.sh     # 一键
+./run.sh     # 一键：smoke + wfgen oracle 对拍
 ./smoke.sh   # 仅 batch 回放（确定性）
-# 指定二进制：WFUSION=/path/to/wfusion ./run.sh
+# 指定二进制：WFUSION=/path/to/wfusion WFGEN=/path/to/wfgen ./run.sh
 ```
+
+`run.sh` 在 `wfgen` 可用时会额外执行 `wfgen verify`，对拍
+`status / severity / severity_level / prev_severity / alert_event / alert_value /
+episode_id`；`wfgen` 不在 PATH 时跳过。
 
 要求 `wfusion` 支持 `severity`（wp-reactor >= 2.12.0 / warp-fusion >= 0.14.0）。
 
@@ -84,5 +88,7 @@ episode 峰值）。注意 `__wfu_score` 会被 clamp 到 `[0,100]`；原始度�
 | `models/schemas/windows.toml` | 窗口物理参数 |
 | `test/events.ndjson` | 事件序列（warning → escalate → resolved） |
 | `test/wfusion.batch.toml` | batch 回放配置 |
+| `test/severity_tier.except.jsonl` | oracle expected（含分档/生命周期字段，手写固定 fixture） |
+| `test/severity_tier.except.meta.jsonl` | oracle 容差配置 |
 | `smoke.sh` | batch 回放 + 契约断言 |
-| `run.sh` | 一键入口 |
+| `run.sh` | 一键入口（smoke + wfgen verify） |

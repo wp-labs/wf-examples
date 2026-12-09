@@ -1,0 +1,23 @@
+// 主机指标事件 — `resolve ... wall`（处理墙钟）示例输入。
+window metrics_events {
+    stream_tag = "metrics_events"
+    time = event_time
+    over = 5m
+    fields {
+        host: chars
+        cpu: digit
+        event_time: time
+    }
+}
+
+// 告警输出（over=0：只做输出通道）。
+window wall_alerts {
+    over = 0
+    fields {
+        host: chars
+        status: chars
+        episode: chars
+        started: chars
+        ended: chars
+    }
+}

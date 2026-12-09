@@ -1,0 +1,11 @@
+# wall_clock 的手动用例需要 source **不结束**：file source 回放完会触发 EOS flush
+#（B10：停机/EOS 不合成 resolved），墙钟扫描来不及跑。这里用 TCP + 行分帧 ndjson，
+# run.sh 发送事件后保持连接，等墙钟到点恢复后再断开。
+connect = "tcp_src"
+enable = true
+key = "ingress"
+stream_tag = "metrics_events"
+addr = "127.0.0.1"
+port = "9801"
+framing = "line"
+data_format = "ndjson"

@@ -1,0 +1,34 @@
+use "metrics.wfs"
+
+// `resolve after <dur> wall`：恢复时长用**处理墙钟**度量。
+//
+// 场景：指标回落后实体停报——事件时间不再前进，事件时间规则永远不会恢复；
+// `wall` 由引擎的 `scan_timeouts` 看着墙钟到点恢复。
+//
+// - 触发：5s 固定桶内 cpu 均值 >= 80。
+// - 恢复：hysteresis 10% → cpu 均值 < 72；回落条件被观察到后，
+//   连续满 `after 10s` 的**处理墙钟** → resolved。
+// - 本用例用手动 daemon（run.sh）：回放完事件后不再有任何输入，
+//   等待墙钟到点，验证无需新事件也能恢复。
+rule cpu_wall {
+    events { m : metrics_events }
+    match<host:5s:fixed> {
+        on event { m.cpu | avg >= 80; }
+        resolve after 10s hysteresis 10% wall
+        emit once
+    } -> score(70.0)
+    entity(host, m.host)
+    yield wall_alerts (
+        host = m.host,
+        status = @__wfu_status,
+        episode = @__wfu_episode_id,
+        started = @__wfu_episode_start_time,
+        ended = @__wfu_episode_end_time,
+    )
+
+    limits {
+        max_memory = "64MB";
+        max_instances = 10000;
+        on_exceed = throttle;
+    }
+}

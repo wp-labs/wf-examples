@@ -1,0 +1,6 @@
+{"host":"web-1","cpu":85,"event_time":1700000010000000000}
+{"host":"web-1","cpu":95,"event_time":1700000015000000000}
+{"host":"web-1","cpu":85,"event_time":1700000020000000000}
+{"host":"web-1","cpu":50,"event_time":1700000025000000000}
+{"host":"web-1","cpu":50,"event_time":1700000030000000000}
+{"host":"web-1","cpu":50,"event_time":1700000035000000000}

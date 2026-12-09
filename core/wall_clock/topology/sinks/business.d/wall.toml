@@ -1,0 +1,11 @@
+[sink_group]
+name = "wall_out"
+windows = ["wall_alerts"]
+
+[[sink_group.sinks]]
+connect = "file_json_sink"
+name = "wall_file"
+
+[sink_group.sinks.params]
+base = "data/alerts"
+file = "wall.ndjson"

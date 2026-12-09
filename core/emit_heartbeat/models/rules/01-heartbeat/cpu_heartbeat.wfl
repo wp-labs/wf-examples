@@ -1,0 +1,38 @@
+use "metrics.wfs"
+
+// `emit every`：每个命中窗口都发一条 firing（2.8.x 逐窗心跳语义）。
+//
+// - 触发：5s 固定桶内 cpu 均值 >= 80。
+// - 分档：warning >= 80、critical >= 90；心跳仍报 episode 达到过的最高档。
+// - 恢复：hysteresis 10% 展开为 cpu 均值 < 72，连续回落满 10s 后 resolved。
+//
+// 期望（web-1）：
+//   bucket 0 cpu 85 → fire(warning)
+//   bucket 1 cpu 95 → escalate(critical)
+//   bucket 2 cpu 85 → heartbeat(fire, 仍报 critical，不降级)
+//   bucket 3-5 cpu 50 → 触发恢复 → resolved
+rule cpu_heartbeat {
+    events { m : metrics_events }
+    match<host:5s:fixed> {
+        on event { cpu: m.cpu | avg >= 80; }
+        resolve after 10s hysteresis 10%
+        severity warning  when cpu >= 80
+        severity critical when cpu >= 90
+        emit every
+    } -> score(cpu)
+    entity(host, m.host)
+    yield heartbeat_alerts (
+        host = m.host,
+        status = @__wfu_status,
+        severity = @__wfu_severity,
+        event = @__wfu_alert_event,
+        value = @__wfu_alert_value,
+        prev = @__wfu_prev_severity,
+    )
+
+    limits {
+        max_memory = "64MB";
+        max_instances = 10000;
+        on_exceed = throttle;
+    }
+}
