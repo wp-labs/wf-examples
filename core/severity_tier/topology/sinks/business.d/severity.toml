@@ -1,0 +1,11 @@
+[sink_group]
+name = "severity_out"
+windows = ["severity_alerts"]
+
+[[sink_group.sinks]]
+connect = "file_json_sink"
+name = "severity_file"
+
+[sink_group.sinks.params]
+base = "data/alerts"
+file = "severity.ndjson"

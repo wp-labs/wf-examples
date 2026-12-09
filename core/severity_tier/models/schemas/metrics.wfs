@@ -1,0 +1,28 @@
+// 主机指标事件 —— 值分档（severity）示例输入。
+window metrics_events {
+    stream_tag = "metrics_events"
+    time = event_time
+    over = 5m
+    fields {
+        host: chars
+        cpu: digit
+        event_time: time
+    }
+}
+
+// 告警输出（over=0：只做输出通道）。
+// status / severity / event / value 来自告警生命周期契约字段：
+// - __wfu_status     firing | resolved
+// - __wfu_severity   当前档位（warning / critical）
+// - __wfu_alert_event fire | escalate | resolve
+// - __wfu_alert_value “告警得分”（判定档位的窗口均值）
+window severity_alerts {
+    over = 0
+    fields {
+        host: chars
+        status: chars
+        severity: chars
+        event: chars
+        value: float
+    }
+}

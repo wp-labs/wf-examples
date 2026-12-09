@@ -1,0 +1,36 @@
+use "metrics.wfs"
+
+// 值分档（severity）：同一个窗口指标值落在不同区间 → 不同档位；
+// 档位提高时在**同一条告警身份**（episode）上产出一条升级记录。
+//
+// - 触发：30s 固定桶内 cpu 均值 >= 80。
+// - 分档（从低到高）：warning = cpu >= 80，critical = cpu >= 90。
+//   命中时取“最后一条满足”的档位（最高档）；`__wfu_alert_value` 带出判定值。
+// - 求值时机：每个命中窗口（`emit once` 下，档位提高会强制发一条 escalate）。
+// - 恢复：`hysteresis 10%` 展开为 cpu 均值 < 72，连续回落满 30s 后 resolved。
+//   恢复记录带 episode 内达到过的最高档。
+// - 分档不进入告警指纹：升级不换 `__wfu_episode_id`。
+rule cpu_severity {
+    events { m : metrics_events }
+    match<host:30s:fixed> {
+        on event { cpu: m.cpu | avg >= 80; }
+        resolve after 30s hysteresis 10%
+        severity warning  when cpu >= 80
+        severity critical when cpu >= 90
+        emit once
+    } -> score(80.0)
+    entity(host, m.host)
+    yield severity_alerts (
+        host     = m.host,
+        status   = @__wfu_status,
+        severity = @__wfu_severity,
+        event    = @__wfu_alert_event,
+        value    = @__wfu_alert_value,
+    )
+
+    limits {
+        max_memory = "64MB";
+        max_instances = 10000;
+        on_exceed = throttle;
+    }
+}
