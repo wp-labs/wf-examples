@@ -56,6 +56,9 @@ grep -q '"__wfu_prev_severity":"warning"' "$OUT" || fail "升级事件应带 __w
 grep -q '"__wfu_alert_event":"resolve"' "$OUT" || fail "缺少 resolve 事件"
 grep -q '"__wfu_status":"resolved"' "$OUT" || fail "缺少 resolved 记录"
 
+grep -q '"__wfu_severity_level":1' "$OUT" || fail "warning 的全局级别应为 1"
+[[ $(grep -c '"__wfu_severity_level":2' "$OUT") == "2" ]] \
+    || fail "escalate / resolved 的全局级别应为 2（各一行）"
 grep -q '"__wfu_alert_value":85' "$OUT" || fail "fire 的告警得分应为 85"
 grep -q '"__wfu_alert_value":95' "$OUT" || fail "escalate 的告警得分应为 95"
 # score(cpu) 在 fire / escalate / resolve 三行都可用（resolved 注入 episode 峰值）。

@@ -19,8 +19,9 @@ match<host:30s:fixed> {
 } -> score(cpu)
 ```
 
-- `severity <name> when <label> <cmp> <number>`：档位，按声明顺序**从低到高**；
-  命中时取「最后一条满足」的档位（最高档）。
+- `severity <name> when <label> <cmp> <number>`：档位，名字必须在产品词表内
+  （`info < warning < critical`，全局级别 0/1/2）；命中时取「满足的最高级别」，
+  与声明顺序无关。
 - `<label>` 必须是 `on event` 分支标签：度量值取自该分支的聚合
   （`avg` / `sum` / `count` / `min` / `max`）。
 - 需要 `resolve`（分档是 episode 内的状态），当前仅支持事件路径规则
@@ -34,7 +35,8 @@ match<host:30s:fixed> {
 
 | 字段 | 说明 |
 |---|---|
-| `__wfu_severity` | 当前档位（`warning` / `critical`） |
+| `__wfu_severity` | 当前档位（`info` / `warning` / `critical`） |
+| `__wfu_severity_level` | 全局级别（`info=0 < warning=1 < critical=2`），跨规则可比 |
 | `__wfu_prev_severity` | 升级前的档位（仅 `escalate` 行） |
 | `__wfu_alert_event` | `fire` / `escalate` / `resolve` |
 | `__wfu_alert_value` | **告警得分**：判定本档的度量值（如窗口均值） |
@@ -46,8 +48,8 @@ match<host:30s:fixed> {
 episode 峰值）。注意 `__wfu_score` 会被 clamp 到 `[0,100]`；原始度量值请看
 `__wfu_alert_value`。
 
-`yield` 中也可以引用这些元字段：`@__wfu_severity` / `@__wfu_alert_event` /
-`@__wfu_alert_value` / `@__wfu_prev_severity`。
+`yield` 中也可以引用这些元字段：`@__wfu_severity` / `@__wfu_severity_level` /
+`@__wfu_alert_event` / `@__wfu_alert_value` / `@__wfu_prev_severity`。
 
 ## 运行
 
