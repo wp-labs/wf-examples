@@ -1,0 +1,16 @@
+// 区间 [80, 90) 触发 + 恢复；由 `.wfg` 场景的 `recover` 块驱动「命中 → 静默 → 恢复」。
+rule cpu_episode {
+    events { m : metrics_events }
+    match<host:5s:fixed> {
+        on event { m.cpu | avg >= 80 && m.cpu | avg < 90; }
+        resolve after 10s { m.cpu | avg < 80 || m.cpu | avg >= 90; }
+        emit once
+    } -> score(70.0)
+    entity(host, m.host)
+    yield episode_alerts (
+        host = m.host,
+        status = @__wfu_status,
+        episode = @__wfu_episode_id,
+    )
+    limits { max_memory = "64MB" }
+}

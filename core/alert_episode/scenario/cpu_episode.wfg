@@ -1,0 +1,18 @@
+use "../models/schemas/metrics.wfs"
+use "../models/rules/01-episode/cpu_episode.wfl"
+
+// B8：用场景 DSL 表达「命中 → 静默 → 恢复」。
+//   hit     : 每个实体在命中窗口（5s 桶）放 3 条 cpu=85 → avg 85 ∈ [80,90) → firing
+//   recover : 之后的回落窗口每桶 1 条 cpu=50 → avg 50 < 80 → 满 `resolve after 10s` → resolved
+// 生成期断言 INJ3 会要求每个 hit 实体产出 resolved。
+#[duration=60s]
+scenario cpu_episode<seed=7> {
+    background { stream metrics_events gen 1/h }
+
+    inject {
+        hit<host: 3> for cpu_episode metrics_events {
+            use(cpu=85) x 3
+            recover for 10s { use(cpu=50) x 1 }
+        }
+    }
+}

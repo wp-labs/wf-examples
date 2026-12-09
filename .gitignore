@@ -20,3 +20,6 @@ performance/nexmark_pk/__pycache__/
 __pycache__/
 *.pyc
 performance/scripts/__pycache__/
+
+# wfgen scenario generation output (core/alert_episode)
+core/*/gen/

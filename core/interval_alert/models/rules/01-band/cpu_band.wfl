@@ -1,0 +1,48 @@
+use "metrics.wfs"
+
+// ===========================================================================
+// B7：同一步内的多谓词 `&&` = 区间触发（不是两个时序阶段）
+// ===========================================================================
+// `on event { avg >= 80 && avg < 90 }`：只有均值落在 [80, 90) 才命中。
+// 恢复条件是触发的**补**：`&&` 的补是 `||`（越出区间任意一侧即回落）。
+rule cpu_band {
+    events { m : metrics_events }
+    match<host:1m:fixed> {
+        on event { m.cpu | avg >= 80 && m.cpu | avg < 90; }
+        resolve after 60s { m.cpu | avg < 80 || m.cpu | avg >= 90; }
+        emit once
+    } -> score(70.0)
+    entity(host, m.host)
+    yield band_alerts (
+        host = m.host,
+        status = @__wfu_status,
+        episode = @__wfu_episode_id,
+        started = @__wfu_episode_start_time,
+        ended = @__wfu_episode_end_time,
+    )
+    limits { max_memory = "64MB" }
+}
+
+// ===========================================================================
+// B6：多谓词 + hysteresis —— 引擎机械展开为区间下/上界的迟滞
+// ===========================================================================
+// `hysteresis 10%` 把恢复展开成 `avg < 72 || avg >= 99`：
+//   >= 80 → < 80*(1-10%) = 72；< 90 → >= 90*(1+10%) = 99。
+// 因此 75 落在迟滞死区 [72, 99) —— 既不命中也不恢复。
+rule cpu_band_hysteresis {
+    events { m : metrics_events }
+    match<host:1m:fixed> {
+        on event { m.cpu | avg >= 80 && m.cpu | avg < 90; }
+        resolve after 60s hysteresis 10%
+        emit once
+    } -> score(70.0)
+    entity(host, m.host)
+    yield band_alerts (
+        host = m.host,
+        status = @__wfu_status,
+        episode = @__wfu_episode_id,
+        started = @__wfu_episode_start_time,
+        ended = @__wfu_episode_end_time,
+    )
+    limits { max_memory = "64MB" }
+}

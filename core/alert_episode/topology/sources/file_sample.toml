@@ -1,0 +1,6 @@
+connect = "file_src"
+enable = true
+key = "file_sample"
+path = "gen/cpu_episode.jsonl"
+stream_tag = "metrics_events"
+data_format = "ndjson"
