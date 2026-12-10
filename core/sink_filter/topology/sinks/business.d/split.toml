@@ -1,0 +1,48 @@
+# 一个窗口 → 三个 sink：同一个告警事件流按 `__wfu_status` 分流。
+#
+# 这条规则（rules/01-split/cpu_split.wfl）只有一个 yield，firing 与 resolved
+# 走同一个窗口 `split_alerts`。分流发生在**投递层**：
+#
+#   firing.ndjson       ← filter = filters/firing.cond            （正向）
+#   resolved.ndjson     ← filter = filters/resolved.cond          （正向）
+#   not_resolved.ndjson ← filter = filters/resolved.cond + 反转    （filter_expect = false）
+#
+# 第三条用来演示 `filter_expect`：同一份 .cond 文件，判定取反就变成
+# “除 resolved 之外全部投递”。生产上通常只需要前两条。
+[sink_group]
+name = "split_out"
+windows = ["split_alerts"]
+
+# 1) 告警事实表：只要 firing。
+#    `fields` 只输出 host —— 注意 filter 仍然按 __wfu_status 分流成功，
+#    因为 filter 在投影**之前**求值。这一点由 smoke.sh 断言。
+[[sink_group.sinks]]
+connect = "file_json_sink"
+name = "firing_lane"
+filter = "filters/firing.cond"
+fields = ["host"]
+
+[sink_group.sinks.params]
+base = "data/alerts"
+file = "firing.ndjson"
+
+# 2) 恢复通知：只要 resolved，保留完整字段（含 __wfu_status / episode 身份）。
+[[sink_group.sinks]]
+connect = "file_json_sink"
+name = "resolved_lane"
+filter = "filters/resolved.cond"
+
+[sink_group.sinks.params]
+base = "data/alerts"
+file = "resolved.ndjson"
+
+# 3) 反向：同一份 resolved.cond + filter_expect = false ⇒ 投递“不匹配”的记录。
+[[sink_group.sinks]]
+connect = "file_json_sink"
+name = "not_resolved_lane"
+filter = "filters/resolved.cond"
+filter_expect = false
+
+[sink_group.sinks.params]
+base = "data/alerts"
+file = "not_resolved.ndjson"

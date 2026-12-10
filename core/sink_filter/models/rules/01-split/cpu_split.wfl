@@ -1,0 +1,34 @@
+use "metrics.wfs"
+
+// 主机 CPU 高位告警 + 恢复 —— 与 `alert_lifecycle` 同构，只用来喂 sink 分流。
+//
+// - 触发：30s 固定桶内 cpu 均值 >= 80。
+// - 恢复：`hysteresis 10%` 展开为 cpu 均值 < 72，连续回落满 `after 30s` 后，
+//   在**同一条告警身份**上输出一条 resolved。
+//
+// 本用例关心的不是生命周期本身（那个由 `alert_lifecycle` 覆盖），而是
+// **同一条规则、同一个窗口**产出的 firing 与 resolved 怎么在投递层分开：
+// 见 `topology/sinks/business.d/split.toml` 里三个 sink 的 `filter` /
+// `filter_expect`。
+rule cpu_split {
+    events { m : metrics_events }
+    match<host:30s:fixed> {
+        on event { m.cpu | avg >= 80; }
+        resolve after 30s hysteresis 10%
+        emit once
+    } -> score(70.0)
+    entity(host, m.host)
+    yield split_alerts (
+        host = m.host,
+        status = @__wfu_status,
+        episode = @__wfu_episode_id,
+        started = @__wfu_episode_start_time,
+        ended = @__wfu_episode_end_time,
+    )
+
+    limits {
+        max_memory = "64MB";
+        max_instances = 10000;
+        on_exceed = throttle;
+    }
+}

@@ -1,0 +1,25 @@
+# sink_filter — 反例配置：sinks 指向一个 filter 文件不存在的目录树。
+# 期望：启动失败（非零退出），而不是“过滤失效 → 全量投递”。
+# 用法: wfusion batch --config test/wfusion.batch.missing_filter.toml --work-dir .
+
+sinks = "topology/sinks_broken"
+windows = "models/schemas/windows.toml"
+
+[[sources]]
+connect = "file_src"
+enable = true
+name = "metrics_file"
+path = "test/events.ndjson"
+stream_tag = "metrics_events"
+data_format = "ndjson"
+
+[runtime]
+executor_parallelism = 2
+rule_exec_timeout = "30s"
+schemas = "models/schemas/*.wfs"
+rules = "models/rules/*/*.wfl"
+
+[logging]
+level = "info"
+format = "plain"
+file = "data/logs/wfusion.log"

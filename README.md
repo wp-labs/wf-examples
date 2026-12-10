@@ -27,6 +27,7 @@ wfusion（warp-fusion + wp-reactor）的**可运行场景与性能基准**仓库
 | [`core/emit_heartbeat/`](core/emit_heartbeat/README.md) | `emit every` 逐窗心跳 + 分档不降级 | `./run.sh` |
 | [`core/wall_clock/`](core/wall_clock/README.md) | `resolve ... wall`：停报后墙钟到点恢复（daemon/TCP，手动/带容差） | `./run.sh` |
 | [`core/intermediate_window/`](core/intermediate_window/) | batch 中间窗 → 下游规则链路（B11） | `./run.sh` |
+| [`core/sink_filter/`](core/sink_filter/README.md) | sink filter：同一窗口的 firing / resolved 分到不同 sink（含 `filter_expect` 取反与缺文件启动失败） | `./run.sh` |
 | [`core/meta_disable/`](core/meta_disable/) | meta/spill 关闭路径冒烟 | `./smoke.sh` |
 | [`connectors/`](connectors/) | sink/source 连接器配置样例（blackhole/file/doris/syslog/tcp…） | 供 case `topology/` 引用 |
 | [`performance/nexmark_pk/`](performance/nexmark_pk/README.md) | NEXMark Q1–Q22：吞吐 PK（bench）+ 墙定位（diag）+ 正确性对拍（verify） | `./bench.sh` `./diag.sh` `./verify_daemon.sh` |

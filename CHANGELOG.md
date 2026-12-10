@@ -2,6 +2,21 @@
 
 All notable changes to the wf-examples performance / verification scenarios will be documented in this file.
 
+## [2026-12-10]
+
+### Added
+
+- **`core/sink_filter/` — firing / resolved 在投递层分流（warp-fusion#140 B9）**：一条规则、一个
+  `yield`、一个输出窗口，靠 `[[sink_group.sinks]]` 的 `filter` / `filter_expect` 把记录的
+  `firing` 与 `resolved` 分到不同出口（告警事实表 / 恢复通知）。不再需要“再配一条反向规则”，
+  也不需要在消费侧按 `__wfu_status` 再分流。`./run.sh`（纯 batch）断言五件事：① `firing_lane`
+  配了 `fields = ["host"]`，输出里没有 `__wfu_status` 却仍能分流 → 证明 filter 在投影**之前**
+  求值；② resolved 出口单独成流且带 `close_reason`；③ 同一份 `.cond` + `filter_expect = false`
+  取反生效；④ 两个出口的 `episode_id` 一致；⑤ `filter` 指向不存在的文件时**启动失败**（非零
+  退出 + 错误信息指认路径），而不是静默降级成全量投递。要求 wp-reactor ≥ 2.15.0 /
+  warp-fusion ≥ 0.18.0-alpha。
+- **`wf-examples/README.md`**：目录导航补上 `core/sink_filter/`。
+
 ## [2026-12-09]
 
 ### Added

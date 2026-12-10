@@ -1,0 +1,21 @@
+# sink_filter 窗口物理参数
+[window_defaults]
+evict_interval = "30s"
+max_window_bytes = "128MB"
+max_total_bytes = "512MB"
+evict_policy = "time_first"
+watermark = "5s"
+allowed_lateness = "30m"
+late_policy = "drop"
+
+# metrics_events 数据窗口
+[window.metrics_events]
+mode = "local"
+max_window_bytes = "64MB"
+over_cap = "5m"
+
+# split_alerts 输出窗口 (over=0)
+[window.split_alerts]
+mode = "local"
+max_window_bytes = "16MB"
+over_cap = "0s"

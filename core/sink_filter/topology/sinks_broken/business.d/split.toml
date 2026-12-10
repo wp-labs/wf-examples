@@ -1,0 +1,16 @@
+# 反例：filter 指向一个不存在的文件。
+#
+# wfusion 在这一件事上选择 **启动即失败** 而不是静默降级成“投递全部”——
+# filter 一旦失效而放行全部记录，恢复通知就会混进告警事实表，属于静默错投。
+[sink_group]
+name = "broken_split"
+windows = ["split_alerts"]
+
+[[sink_group.sinks]]
+connect = "file_json_sink"
+name = "broken_lane"
+filter = "filters/does_not_exist.cond"
+
+[sink_group.sinks.params]
+base = "data/alerts"
+file = "broken.ndjson"
