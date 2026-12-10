@@ -8,7 +8,7 @@
 # 与 source 形态无关，用 file source 回放即可覆盖。
 #
 # 前置：wfusion 在 PATH（可用 WFUSION=/path 覆盖），且支持 sink filter
-#       （wp-reactor >= 2.15.0 / warp-fusion >= 0.18.0-alpha）。
+#       （wp-reactor >= 2.15.1 / warp-fusion >= 0.18.1-alpha）。
 # ===========================================================================
 set -euo pipefail
 

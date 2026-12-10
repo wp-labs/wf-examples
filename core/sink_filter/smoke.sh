@@ -23,7 +23,7 @@
 #   filter 指向不存在的文件 ⇒ 启动失败（非零退出），而不是静默降级成全量投递。
 #
 # 前置：wfusion 在 PATH（可用 WFUSION=/path 覆盖），且支持 sink filter
-#       （wp-reactor >= 2.15.0 / warp-fusion >= 0.18.0-alpha）。
+#       （wp-reactor >= 2.15.1 / warp-fusion >= 0.18.1-alpha）。
 # ===========================================================================
 set -euo pipefail
 

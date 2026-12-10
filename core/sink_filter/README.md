@@ -27,7 +27,8 @@
 # 指定二进制：WFUSION=/path/to/wfusion ./run.sh
 ```
 
-要求 `wfusion` 支持 sink filter（`wp-reactor >= 2.15.0` / `warp-fusion >= 0.18.0-alpha`）。
+要求 `wfusion` 支持 sink filter（`wp-reactor >= 2.15.1` / `warp-fusion >= 0.18.1-alpha`）。
+本用例的 `.cond` 带注释块，旧版本会因为“只吃裸表达式”而启动失败。
 
 本用例是**纯 batch**：分流发生在投递层，与 source 形态无关，file source 回放即可覆盖。
 
@@ -49,6 +50,9 @@ $__wfu_status == chars(firing)
 $__wfu_status == chars(resolved)
 ```
 
+两份文件都带注释头（整行 `#` / `//`），既是说明也是回归：注释支持坏掉的话这个
+用例会直接启动失败。
+
 ## 断言（smoke.sh）
 
 | # | 断言 | 意义 |
@@ -65,8 +69,10 @@ $__wfu_status == chars(resolved)
 
 ## 两个容易踩的点
 
-1. **`.cond` 文件里不能写注释**。它只接受裸表达式，写 `// ...` 或 `# ...`
-   会得到 `Parsing Error: ... need '$'`。注释请写到 README 或 TOML 里。
+1. **`.cond` 里只能写「整行」注释**。`#` 或 `//` 开头的整行（允许前导空白）与空行
+   会被忽略；但**行内尾注释不支持**（`$x == chars(a)  # why` 会报
+   `unexpected trailing input`）—— 因为 `#` 可能是字面量的一部分（`chars(#tag)`），
+   解析器不猜边界。
 2. **`filter` 的相对路径按 work-dir 解析**，不是按 `sinks/` 目录。本用例
    `--work-dir .`，所以 `filters/firing.cond` 指向 `<case>/filters/firing.cond`。
 

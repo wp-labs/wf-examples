@@ -16,6 +16,11 @@ All notable changes to the wf-examples performance / verification scenarios will
   退出 + 错误信息指认路径），而不是静默降级成全量投递。要求 wp-reactor ≥ 2.15.0 /
   warp-fusion ≥ 0.18.0-alpha。
 - **`wf-examples/README.md`**：目录导航补上 `core/sink_filter/`。
+- **`core/sink_filter/` 的 `.cond` 改成带注释头**（随 `warp-fusion 0.18.1-alpha`）：
+  filter 文件现在支持整行 `#` / `//` 注释与空行，用例直接把它们当说明写进文件，
+  同时也就是回归 —— 注释支持一旦回退，这个用例会在启动期直接失败。版本要求随之
+  提到 `wp-reactor >= 2.15.1` / `warp-fusion >= 0.18.1-alpha`。README 里
+  “容易踩的点”从“不能写注释”改为“只能写整行注释，行内尾注释不支持”。
 
 ## [2026-12-09]
 

@@ -1,1 +1,5 @@
+// 恢复通知：只投递 resolved 记录。
+//
+// 同一份文件被两个 sink 共用：`resolved_lane` 用它做正向匹配，
+// `not_resolved_lane` 配 `filter_expect = false` 做反向匹配。
 $__wfu_status == chars(resolved)

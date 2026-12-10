@@ -1,1 +1,6 @@
+# 告警事实表：只投递 firing 记录。
+#
+# `filter` 指向的文件在启动期解析一次；求值发生在 `fields` 投影与
+# `wf_meta_disable` **之前**，所以即使 sink 不输出 `__wfu_status`，
+# 这里照样能按它分流。
 $__wfu_status == chars(firing)
