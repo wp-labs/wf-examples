@@ -11,7 +11,7 @@
 - 版本状态持久化到 `.run/project_remote_state.json`
 - 校验远端同步产物已使用 `stream_tag` / `stream_tag = ""`，不再包含旧的 `stream =` 配置字段
 - 通过 admin_api `POST /admin/v1/reloads/model` 执行在线 reload / 发布
-- 验证阻断变更返回 `409 reload_failed`,不会触发进程重启
+- 验证需重启变更返回 `200 restart_required`（project 保留），不会触发进程重启
 
 ## 远端仓库
 
@@ -51,7 +51,7 @@ WORK_ROOT="$PWD/.tmp-work" \
 7. 调用 admin_api 发送 `{"update":true,"group":"models","version":"v0.1.6"}` 验证在线发布返回 `200 reload_done`,响应包含 `current_version`。
 8. 调用 status 端点验证 `accepting_commands=true`。
 9. 无 token 调用 reload 验证 `401`。
-10. 修改需重启的 window 配置后 reload,验证返回 `409 reload_failed`。
+10. 修改需重启的 window 配置后 reload,验证返回 `200 restart_required`（带 warning，project 保留）。
 
 ## 说明
 

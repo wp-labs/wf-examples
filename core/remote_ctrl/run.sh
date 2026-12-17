@@ -17,7 +17,7 @@
 # 验证的 reload 能力分层(对应设计文档 docs/design/admin_api_reload_design.md §11):
 #   L1: 规则热替换(改 score,不改 window/schema) → 200
 #   L2: admin_api update=true + group/version 在线发布 → 200
-#   blocked: 阻断变更 → 409 + reload_failed
+#   restart_required: 需重启变更 → 200 + restart_required（project 保留，daemon 继续运行）
 #   (L3 修改现有 window schema 由单元/集成测试覆盖,未在本脚本中验证)
 #
 # 流程:
@@ -246,7 +246,7 @@ fi
 echo "   ✓ 无 token 正确返回 401"
 
 # -- 步骤 10: blocked 验证 --------------------------------------------------
-echo "步骤 10> [blocked] 阻断变更 (改 over_cap 30m→1h) → 409 + reload_failed"
+echo "步骤 10> [restart_required] 需重启变更 (改 over_cap 30m→1h) → 200 + restart_required"
 # 修改 over_cap 触发 raw-diff 阻断(类型=Windows,需重启)
 sed -i.bak2 's/over_cap = "30m"/over_cap = "1h"/' "$WORK_ROOT/models/schemas/windows.toml"
 RESP=$(curl -s -w "\n%{http_code}" -X POST "http://$ADMIN_ADDR/admin/v1/reloads/model" \
@@ -255,18 +255,18 @@ RESP=$(curl -s -w "\n%{http_code}" -X POST "http://$ADMIN_ADDR/admin/v1/reloads/
   -d '{"reason":"remote_ctrl-blocked"}')
 HTTP_CODE=$(echo "$RESP" | tail -1)
 BODY=$(echo "$RESP" | sed '$d')
-if [[ "$HTTP_CODE" != "409" ]]; then
-  echo "错误: 阻断变更应返回 409,实际返回 $HTTP_CODE"
+if [[ "$HTTP_CODE" != "200" ]]; then
+  echo "错误: 需重启变更应返回 200,实际返回 $HTTP_CODE"
   echo "$BODY"
   exit 1
 fi
-if ! echo "$BODY" | grep -q '"result".*"reload_failed"'; then
-  echo "错误: 阻断变更结果不是 'reload_failed'"
+if ! echo "$BODY" | grep -q '"result".*"restart_required"'; then
+  echo "错误: 需重启变更结果不是 'restart_required'"
   echo "$BODY"
   exit 1
 fi
-echo "   ✓ 阻断变更被正确拒绝 (daemon 继续运行)"
+echo "   ✓ 需重启变更返回 restart_required (project 保留, daemon 继续运行)"
 
 echo "=============================================="
-echo "  通过: 全链路验证成功 (L1+L2+blocked)"
+echo "  通过: 全链路验证成功 (L1+L2+restart_required)"
 echo "=============================================="

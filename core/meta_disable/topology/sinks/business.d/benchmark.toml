@@ -3,9 +3,10 @@ version = "2.0"
 # 基准测试业务组：blackhole 丢弃输出，只测纯处理吞吐。
 # parallel = 每 sink 的并行消费者数（1..=10，默认 1）——用于把 emit→sink
 # 投递拆成 N 路并行，缓解高告警量规则被单消费者串行排空拖住的问题。
+# 可按机器并发调大（上限 10）。
 [sink_group]
 name = "benchmark_all"
-parallel = ${WORK_CNT:6}
+parallel = 6
 windows = ["*"]
 #tags = ["group:benchmark", "type:business"]
 

@@ -5,7 +5,7 @@ use "../schemas/metrics.wfs"
 // （脚本不关心具体字段分布，只验证 n/sum/sum_sq 逐 (entity, metric) 一致）。
 #[duration=5m]
 scenario metrics_baseline<seed=42> {
-  traffic {
+  background {
     stream metrics_stream gen 200/s
   }
 }
